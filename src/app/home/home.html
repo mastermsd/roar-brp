@@ -1,0 +1,66 @@
+<main>
+  <nav aria-label="Months">
+    @for (name of months; track name) {
+      <a
+        [routerLink]="['/', name]"
+        [class.active]="name === activeMonth()"
+        [attr.aria-current]="name === activeMonth() ? 'page' : null"
+        [attr.aria-label]="name"
+        >{{ name.slice(0, 3) }}</a
+      >
+    }
+  </nav>
+
+  <header>
+    <h1>{{ activeMonth() }}</h1>
+    @if (plan.hasValue()) {
+      <p>{{ plan.value().title }} · {{ plan.value().year }}</p>
+    }
+    @if (days().length) {
+      <div class="progress">
+        <progress
+          [value]="readCount()"
+          [max]="days().length"
+          aria-label="Days read this month"
+        ></progress>
+        <span>{{ readCount() }}/{{ days().length }} days</span>
+      </div>
+    }
+  </header>
+
+  @if (plan.error()) {
+    <p class="message error" role="alert">
+      Could not load the schedule. Check reading-plan.json for a missing comma or quote.
+    </p>
+  } @else if (plan.isLoading()) {
+    <p class="message">Loading…</p>
+  } @else if (days().length) {
+    <ol>
+      @for (day of days(); track day.date) {
+        <li>
+          <label [class.sunday]="day.isSunday" [class.today]="day.date === today()">
+            <input
+              type="checkbox"
+              [checked]="progress.isRead(day.date)"
+              (change)="progress.toggle(day.date)"
+            />
+            <span class="box" aria-hidden="true"></span>
+            <span class="day">{{ day.day }}</span>
+            <span class="text">
+              <span class="weekday"
+                >{{ day.weekday }}
+                @if (day.date === today()) {
+                  <span class="badge">today</span>
+                }
+              </span>
+              <span class="reading">{{ day.reading }}</span>
+            </span>
+          </label>
+        </li>
+      }
+    </ol>
+    <p class="note">Missed a day? Just keep going.</p>
+  } @else {
+    <p class="message">No readings yet for this month. Add them in reading-plan.json.</p>
+  }
+</main>

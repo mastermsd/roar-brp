@@ -1,4 +1,23 @@
-# RoarBrp
+# ROAR Bible Reading Plan
+
+A monthly Bible reading checklist with a terminal-style interface.
+
+## Changing the schedule
+
+Edit `public/reading-plan.json`. Each month lists its days, and each day holds the text to show:
+
+```json
+"february": {
+  "1": "Exodus 36–38",
+  "2": "Exodus 39–40"
+}
+```
+
+- Weekdays are worked out from `year`, so you never type them.
+- Days you leave out are not shown. A month with no days shows "No readings yet".
+- `npm test` checks the file for misspelled months and days that don't exist.
+
+Ticked days are saved by date in the browser (`localStorage`), so they stay on that device.
 
 This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.2.
 

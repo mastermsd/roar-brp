@@ -1,1 +1,35 @@
-/* You can add global styles to this file, and also import other style files */
+:root {
+  color-scheme: dark;
+  --bg: #0a0a0a;
+  --panel: #141414;
+  --panel-raised: #1e1e1e;
+  --text: #ededed;
+  --muted: #8c8c8c;
+  --purple: #a684e0;
+  --peach: #f0b080;
+  --green: #98d898;
+  --red: #f08a8a;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font:
+    400 1rem/1.5 'JetBrains Mono Variable',
+    ui-monospace,
+    Menlo,
+    Consolas,
+    monospace;
+}
+
+:focus-visible {
+  outline: 2px solid var(--peach);
+  outline-offset: -2px;
+}
