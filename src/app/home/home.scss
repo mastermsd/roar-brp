@@ -6,6 +6,45 @@ main {
   padding: 2.5rem 1.5rem;
 }
 
+.plans {
+  display: flex;
+  align-items: baseline;
+  color: var(--muted);
+
+  button {
+    display: flex; // drops the spaces around the name
+    padding: 0.25rem 0.5rem;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+
+    // The brackets always take up space, so the names don't shift when switching.
+    &::before,
+    &::after {
+      content: ' ';
+      white-space: pre;
+    }
+
+    &:hover {
+      color: var(--text);
+    }
+
+    &[aria-pressed='true'] {
+      color: var(--purple);
+
+      &::before {
+        content: '[';
+      }
+
+      &::after {
+        content: ']';
+      }
+    }
+  }
+}
+
 nav {
   display: grid;
   grid-template-columns: repeat(12, 1fr);
@@ -98,18 +137,13 @@ li {
   padding-bottom: 2px;
 }
 
-label {
+.row {
   position: relative;
   display: flex;
   align-items: center;
   gap: 1rem;
   padding: 0.6rem 1.25rem;
   background: var(--panel);
-  cursor: pointer;
-
-  &:hover {
-    background: var(--panel-raised);
-  }
 
   &:has(:focus-visible) {
     outline: 2px solid var(--peach);
@@ -119,6 +153,22 @@ label {
   &.today {
     box-shadow: inset 4px 0 var(--peach);
     background: var(--panel-raised);
+  }
+}
+
+label {
+  cursor: pointer;
+
+  &:hover {
+    background: var(--panel-raised);
+  }
+}
+
+.catch-up {
+  color: var(--muted);
+
+  .box::before {
+    content: ' - ';
   }
 }
 

@@ -1,4 +1,18 @@
 <main>
+  <div class="plans" role="group" aria-label="Reading plan">
+    <span aria-hidden="true">plan:</span>
+    @for (option of plans; track option.id) {
+      <button
+        type="button"
+        [attr.aria-pressed]="option.id === progress.plan()"
+        [attr.aria-label]="option.name"
+        (click)="progress.choose(option.id)"
+      >
+        {{ option.id }}
+      </button>
+    }
+  </div>
+
   <nav aria-label="Months">
     @for (name of months; track name) {
       <a
@@ -20,17 +34,17 @@
       <div class="progress">
         <progress
           [value]="readCount()"
-          [max]="days().length"
+          [max]="readingDays().length"
           aria-label="Days read this month"
         ></progress>
-        <span>{{ readCount() }}/{{ days().length }} days</span>
+        <span>{{ readCount() }}/{{ readingDays().length }} days</span>
       </div>
     }
   </header>
 
   @if (plan.error()) {
     <p class="message error" role="alert">
-      Could not load the schedule. Check reading-plan.json for a missing comma or quote.
+      Could not load the schedule. Check {{ file() }} for a missing comma or quote.
     </p>
   } @else if (plan.isLoading()) {
     <p class="message">Loading…</p>
@@ -38,29 +52,45 @@
     <ol>
       @for (day of days(); track day.date) {
         <li>
-          <label [class.sunday]="day.isSunday" [class.today]="day.date === today()">
-            <input
-              type="checkbox"
-              [checked]="progress.isRead(day.date)"
-              (change)="progress.toggle(day.date)"
-            />
-            <span class="box" aria-hidden="true"></span>
-            <span class="day">{{ day.day }}</span>
-            <span class="text">
-              <span class="weekday"
-                >{{ day.weekday }}
-                @if (day.date === today()) {
-                  <span class="badge">today</span>
-                }
+          @if (day.reading) {
+            <label class="row" [class.sunday]="day.isSunday" [class.today]="day.date === today()">
+              <input
+                type="checkbox"
+                [checked]="progress.isRead(day.date)"
+                (change)="progress.toggle(day.date)"
+              />
+              <span class="box" aria-hidden="true"></span>
+              <span class="day">{{ day.day }}</span>
+              <span class="text">
+                <span class="weekday"
+                  >{{ day.weekday }}
+                  @if (day.date === today()) {
+                    <span class="badge">today</span>
+                  }
+                </span>
+                <span class="reading">{{ day.reading }}</span>
               </span>
-              <span class="reading">{{ day.reading }}</span>
-            </span>
-          </label>
+            </label>
+          } @else {
+            <div class="row catch-up" [class.today]="day.date === today()">
+              <span class="box" aria-hidden="true"></span>
+              <span class="day">{{ day.day }}</span>
+              <span class="text">
+                <span class="weekday"
+                  >{{ day.weekday }}
+                  @if (day.date === today()) {
+                    <span class="badge">today</span>
+                  }
+                </span>
+                <span class="reading">{{ plan.value()?.catchUp }}</span>
+              </span>
+            </div>
+          }
         </li>
       }
     </ol>
     <p class="note">Missed a day? Just keep going.</p>
   } @else {
-    <p class="message">No readings yet for this month. Add them in reading-plan.json.</p>
+    <p class="message">No readings yet for this month. Add them in {{ file() }}.</p>
   }
 </main>

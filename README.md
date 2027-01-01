@@ -1,10 +1,19 @@
 # ROAR Bible Reading Plan
 
-A monthly Bible reading checklist with a terminal-style interface.
+A monthly Bible reading checklist with a terminal-style interface. Switch between three plans: the
+whole Bible, the Old Testament or the New Testament in a year.
 
 ## Changing the schedule
 
-Edit `public/reading-plan.json`. Each month lists its days, and each day holds the text to show:
+Each plan has its own file in `public/`:
+
+| Plan    | File                      | Pace                                |
+| ------- | ------------------------- | ----------------------------------- |
+| `bible` | `reading-plan.json`       | every day                           |
+| `old`   | `old-testament-plan.json` | every day                           |
+| `new`   | `new-testament-plan.json` | one chapter a day, on weekdays only |
+
+Each month lists its days, and each day holds the text to show:
 
 ```json
 "february": {
@@ -14,10 +23,11 @@ Edit `public/reading-plan.json`. Each month lists its days, and each day holds t
 ```
 
 - Weekdays are worked out from `year`, so you never type them.
-- Days you leave out are not shown. A month with no days shows "No readings yet".
-- `npm test` checks the file for misspelled months and days that don't exist.
+- Days you leave out are not shown, unless the file has a `catchUp` text. Then they show that text
+  and can't be ticked, like the weekends in the New Testament plan. A month with no days shows "No readings yet".
+- `npm test` checks the files for misspelled months and days that don't exist.
 
-Ticked days are saved by date in the browser (`localStorage`), so they stay on that device.
+Ticked days are saved per plan and by date in the browser (`localStorage`), so they stay on that device.
 
 This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.2.
 
