@@ -8,6 +8,7 @@ const READ_KEYS: Record<PlanId, string> = {
   bible: 'roar-brp.read',
   old: 'roar-brp.read.old',
   new: 'roar-brp.read.new',
+  'new-6-months': 'roar-brp.read.new-6-months',
 };
 
 type Dates = ReadonlySet<string>;
@@ -20,6 +21,7 @@ export class Progress {
     bible: load('bible') ?? new Set(),
     old: load('old') ?? new Set(),
     new: load('new') ?? new Set(),
+    'new-6-months': load('new-6-months') ?? new Set(),
   });
 
   readonly plan = this.chosen.asReadonly();

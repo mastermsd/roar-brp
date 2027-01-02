@@ -1,0 +1,28 @@
+<dialog #dialog aria-labelledby="settings-title">
+  <form #form method="dialog" (submit)="save()">
+    <h2 id="settings-title">settings</h2>
+    @for (group of groups; track group.name) {
+      <fieldset>
+        <legend>{{ group.name }}</legend>
+        @for (plan of group.plans; track plan.id) {
+          <label>
+            <input
+              type="radio"
+              name="plan"
+              [value]="plan.id"
+              [defaultChecked]="plan.id === progress.plan()"
+            />
+            <span class="dot" aria-hidden="true"></span>
+            <span class="length">{{ plan.length }}</span>
+            <span class="days">{{ plan.days }}</span>
+          </label>
+        }
+      </fieldset>
+    }
+    <p>Each plan keeps its own ticks.</p>
+    <div class="actions">
+      <button type="button" (click)="dialog.close()">[cancel]</button>
+      <button type="submit" class="save">[save]</button>
+    </div>
+  </form>
+</dialog>

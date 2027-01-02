@@ -17,9 +17,34 @@ export type Month = (typeof MONTHS)[number];
 
 /** The plans to choose from. Each has its own schedule in public/ and its own ticks. */
 export const PLANS = [
-  { id: 'bible', file: 'reading-plan.json', name: 'Whole Bible' },
-  { id: 'old', file: 'old-testament-plan.json', name: 'Old Testament' },
-  { id: 'new', file: 'new-testament-plan.json', name: 'New Testament' },
+  {
+    id: 'bible',
+    file: 'reading-plan.json',
+    name: 'Whole Bible',
+    length: '1 year',
+    days: 'every day',
+  },
+  {
+    id: 'old',
+    file: 'old-testament-plan.json',
+    name: 'Old Testament',
+    length: '1 year',
+    days: 'every day',
+  },
+  {
+    id: 'new',
+    file: 'new-testament-plan.json',
+    name: 'New Testament',
+    length: '1 year',
+    days: 'weekdays',
+  },
+  {
+    id: 'new-6-months',
+    file: 'new-testament-6-months-plan.json',
+    name: 'New Testament',
+    length: '6 months',
+    days: 'weekdays',
+  },
 ] as const;
 
 export type PlanId = (typeof PLANS)[number]['id'];
@@ -52,12 +77,26 @@ export function toIsoDate(date: Date): string {
   return `${date.getFullYear()}-${month}-${day}`;
 }
 
+/** The months from the plan's first reading to its last, or all of them if it has none. */
+export function monthsOf(plan: ReadingPlan): readonly Month[] {
+  const filled = MONTHS.filter((month) => Object.keys(plan.months[month] ?? {}).length);
+  return filled.length
+    ? MONTHS.slice(MONTHS.indexOf(filled[0]), MONTHS.indexOf(filled[filled.length - 1]) + 1)
+    : MONTHS;
+}
+
 export function daysOf(plan: ReadingPlan, month: Month): ReadingDay[] {
   const readings = plan.months[month] ?? {};
   let days = Object.keys(readings).map(Number);
   if (plan.catchUp && days.length) {
-    const lastDay = new Date(plan.year, MONTHS.indexOf(month) + 1, 0).getDate();
-    days = Array.from({ length: lastDay }, (_, index) => index + 1);
+    // No catch-up days before the plan starts or after it ends.
+    const months = monthsOf(plan);
+    const first = month === months[0] ? Math.min(...days) : 1;
+    const last =
+      month === months[months.length - 1]
+        ? Math.max(...days)
+        : new Date(plan.year, MONTHS.indexOf(month) + 1, 0).getDate();
+    days = Array.from({ length: last - first + 1 }, (_, index) => first + index);
   }
   return days
     .map((day) => {

@@ -1,17 +1,18 @@
 # ROAR Bible Reading Plan
 
-A monthly Bible reading checklist with a terminal-style interface. Switch between three plans: the
-whole Bible, the Old Testament or the New Testament in a year.
+A monthly Bible reading checklist with a terminal-style interface. The homepage shows the current
+plan; `[change]` opens the settings, where you choose another one.
 
 ## Changing the schedule
 
 Each plan has its own file in `public/`:
 
-| Plan    | File                      | Pace                                |
-| ------- | ------------------------- | ----------------------------------- |
-| `bible` | `reading-plan.json`       | every day                           |
-| `old`   | `old-testament-plan.json` | every day                           |
-| `new`   | `new-testament-plan.json` | one chapter a day, on weekdays only |
+| Plan                    | File                               | Pace                                 |
+| ----------------------- | ---------------------------------- | ------------------------------------ |
+| Whole Bible, 1 year     | `reading-plan.json`                | every day                            |
+| Old Testament, 1 year   | `old-testament-plan.json`          | every day                            |
+| New Testament, 1 year   | `new-testament-plan.json`          | one chapter a day, on weekdays only  |
+| New Testament, 6 months | `new-testament-6-months-plan.json` | two chapters a day, on weekdays only |
 
 Each month lists its days, and each day holds the text to show:
 
@@ -24,7 +25,8 @@ Each month lists its days, and each day holds the text to show:
 
 - Weekdays are worked out from `year`, so you never type them.
 - Days you leave out are not shown, unless the file has a `catchUp` text. Then they show that text
-  and can't be ticked, like the weekends in the New Testament plan. A month with no days shows "No readings yet".
+  and can't be ticked, like the weekends in the New Testament plans. A month with no days shows "No readings yet".
+- The month tabs run from the first month with readings to the last one.
 - `npm test` checks the files for misspelled months and days that don't exist.
 
 Ticked days are saved per plan and by date in the browser (`localStorage`), so they stay on that device.
