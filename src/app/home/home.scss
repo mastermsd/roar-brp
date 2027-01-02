@@ -6,48 +6,36 @@ main {
   padding: 2.5rem 1.5rem;
 }
 
-.plans {
+.plan {
   display: flex;
-  align-items: baseline;
+  flex-wrap: wrap;
+  justify-self: start;
+  column-gap: 1ch;
+  padding: 0.25rem 0;
+  border: 0;
+  background: none;
   color: var(--muted);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
 
-  button {
-    display: flex; // drops the spaces around the name
-    padding: 0.25rem 0.5rem;
-    border: 0;
-    background: none;
-    color: inherit;
-    font: inherit;
-    cursor: pointer;
+  .current {
+    color: var(--purple);
+    text-transform: lowercase;
+  }
 
-    // The brackets always take up space, so the names don't shift when switching.
-    &::before,
-    &::after {
-      content: ' ';
-      white-space: pre;
-    }
+  .change {
+    color: var(--peach);
+  }
 
-    &:hover {
-      color: var(--text);
-    }
-
-    &[aria-pressed='true'] {
-      color: var(--purple);
-
-      &::before {
-        content: '[';
-      }
-
-      &::after {
-        content: ']';
-      }
-    }
+  &:hover .change {
+    color: var(--text);
   }
 }
 
 nav {
   display: grid;
-  grid-template-columns: repeat(12, 1fr);
+  grid-template-columns: repeat(var(--columns), 1fr);
   background: var(--panel);
 
   a {
@@ -250,7 +238,7 @@ input {
   }
 
   nav {
-    grid-template-columns: repeat(6, 1fr);
+    grid-template-columns: repeat(var(--phone-columns), 1fr);
   }
 
   header {

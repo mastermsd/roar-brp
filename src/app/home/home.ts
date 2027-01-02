@@ -1,11 +1,12 @@
 import { httpResource } from '@angular/common/http';
-import { Component, computed, inject, input, signal } from '@angular/core';
+import { Component, computed, inject, input, linkedSignal, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Progress } from '../progress';
-import { daysOf, Month, MONTHS, PLANS, ReadingPlan, toIsoDate } from '../reading-plan';
+import { daysOf, Month, MONTHS, monthsOf, PLANS, ReadingPlan, toIsoDate } from '../reading-plan';
+import { Settings } from '../settings/settings';
 
 @Component({
-  imports: [RouterLink],
+  imports: [RouterLink, Settings],
   selector: 'app-home',
   styleUrl: './home.scss',
   templateUrl: './home.html',
@@ -16,19 +17,29 @@ export class Home {
   readonly month = input<Month>();
 
   protected readonly progress = inject(Progress);
-  protected readonly plans = PLANS;
-  protected readonly months = MONTHS;
   protected readonly now = () => toIsoDate(new Date());
   protected readonly today = signal(this.now());
 
-  protected readonly file = computed(
-    () => PLANS.find((plan) => plan.id === this.progress.plan())!.file,
+  protected readonly option = computed(() =>
+    PLANS.find((plan) => plan.id === this.progress.plan())!,
   );
-  protected readonly plan = httpResource<ReadingPlan>(() => this.file());
+  protected readonly plan = httpResource<ReadingPlan>(() => this.option().file);
 
-  protected readonly activeMonth = computed(
-    () => this.month() ?? MONTHS[Number(this.today().slice(5, 7)) - 1],
-  );
+  /** The month tabs. While another plan loads, the tabs of the previous one stay. */
+  protected readonly months = linkedSignal<ReadingPlan | undefined, readonly Month[]>({
+    source: () => (this.plan.hasValue() ? this.plan.value() : undefined),
+    computation: (plan, previous) => (plan ? monthsOf(plan) : (previous?.value ?? MONTHS)),
+  });
+  /** The asked month, or the nearest one that the plan covers. */
+  protected readonly activeMonth = computed(() => {
+    const asked = this.month() ?? MONTHS[Number(this.today().slice(5, 7)) - 1];
+    const months = this.months();
+    if (months.includes(asked)) {
+      return asked;
+    }
+    const isBefore = MONTHS.indexOf(asked) < MONTHS.indexOf(months[0]);
+    return isBefore ? months[0] : months[months.length - 1];
+  });
   protected readonly days = computed(() =>
     this.plan.hasValue() ? daysOf(this.plan.value(), this.activeMonth()) : [],
   );

@@ -1,20 +1,18 @@
 <main>
-  <div class="plans" role="group" aria-label="Reading plan">
-    <span aria-hidden="true">plan:</span>
-    @for (option of plans; track option.id) {
-      <button
-        type="button"
-        [attr.aria-pressed]="option.id === progress.plan()"
-        [attr.aria-label]="option.name"
-        (click)="progress.choose(option.id)"
-      >
-        {{ option.id }}
-      </button>
-    }
-  </div>
+  <button type="button" class="plan" aria-haspopup="dialog" (click)="settings.open()">
+    <span
+      >plan: <span class="current">{{ option().name }} · {{ option().length }}</span></span
+    >
+    <span class="change">[change]</span>
+  </button>
+  <app-settings #settings />
 
-  <nav aria-label="Months">
-    @for (name of months; track name) {
+  <nav
+    aria-label="Months"
+    [style.--columns]="months().length"
+    [style.--phone-columns]="months().length > 7 ? 6 : months().length"
+  >
+    @for (name of months(); track name) {
       <a
         [routerLink]="['/', name]"
         [class.active]="name === activeMonth()"
@@ -44,7 +42,7 @@
 
   @if (plan.error()) {
     <p class="message error" role="alert">
-      Could not load the schedule. Check {{ file() }} for a missing comma or quote.
+      Could not load the schedule. Check {{ option().file }} for a missing comma or quote.
     </p>
   } @else if (plan.isLoading()) {
     <p class="message">Loading…</p>
@@ -91,6 +89,6 @@
     </ol>
     <p class="note">Missed a day? Just keep going.</p>
   } @else {
-    <p class="message">No readings yet for this month. Add them in {{ file() }}.</p>
+    <p class="message">No readings yet for this month. Add them in {{ option().file }}.</p>
   }
 </main>
